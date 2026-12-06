@@ -9,8 +9,8 @@ A WhatsApp bot that provides REST API for sending messages and an interactive ch
 ## 🚀 Features
 
 * **QR-based WhatsApp authentication**
-* **Persistent session** using Baileys multi-file auth
-* **Auto-reconnect** on disconnect (except logged-out cases)
+* **Persistent session** using Baileys SQLite auth (`./auth`)
+* **Auto-reconnect** via Baileys 7.x connection lifecycle (except logged-out cases)
 * **REST API** for sending WhatsApp text messages
 * **Interactive Bot** - Convert text to Word documents via chat
 * **Bearer Token authentication** for API endpoints
@@ -21,7 +21,7 @@ A WhatsApp bot that provides REST API for sending messages and an interactive ch
 
 ## 📦 Requirements
 
-* **Node.js 18+**
+* **Node.js 20+** (Docker image uses Node 22; `better-sqlite3` required for SQLite auth)
 * **npm**
 * (Optional) **Docker & Docker Compose**
 
@@ -36,17 +36,21 @@ whatsapp-bot/
 │   │   └── messageHandler.js
 │   ├── services/
 │   │   ├── docxGenerator.js
+│   │   ├── scribdService.js
 │   │   └── whatsappService.js
 │   └── utils/
 │       ├── constants.js
+│       ├── jid.js
 │       └── stateManager.js
 ├── temp/
-├── auth_info_baileys/
+├── auth/
+├── download.js
 ├── node_modules/
 ├── server.js
 ├── package.json
 ├── docker-compose.yml
 ├── Dockerfile
+├── .dockerignore
 ├── .env
 ├── .env.example
 └── .gitignore
@@ -71,7 +75,7 @@ API_BEARER_TOKEN=your_secret_bearer_token_here
 **Generate a secure token:**
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm run generate-token
 ```
 
 ---
@@ -124,6 +128,7 @@ The bot listens to all incoming WhatsApp messages and provides an interactive wa
 | Command   | Description                              |
 | --------- | ---------------------------------------- |
 | `lcd`     | Start text-to-document conversion        |
+| `scribd`  | Download a Scribd document as PDF        |
 | `cancel`  | Cancel current conversion process        |
 | `help`    | Show help message with usage guide       |
 
@@ -291,23 +296,25 @@ Bot: Maaf, terjadi kesalahan. Silahkan coba lagi.
 
 ## 🔄 Session Management
 
-WhatsApp authentication data is stored in:
+WhatsApp authentication data is stored in SQLite (`better-sqlite3`) at:
 
 ```
-auth_info_baileys/
+auth/auth.db
 ```
+
+After upgrading from Baileys 6.x, wipe any old `auth_info_baileys/` folder and re-scan QR (fresh pair).
 
 ### Reset Session (If Fully Logged Out)
 
 **Docker:**
 ```bash
-rm -rf auth_info_baileys
+rm -rf auth auth_info_baileys
 docker-compose restart
 ```
 
 **Local:**
 ```bash
-rm -rf auth_info_baileys
+rm -rf auth auth_info_baileys
 node server.js
 ```
 
@@ -343,7 +350,7 @@ curl -X POST http://localhost:3001/send-message \
 ## 📝 Notes
 
 * Do **not** commit the `.env` file
-* Do **not** commit `auth_info_baileys/` folder
+* Do **not** commit the `auth/` folder (or legacy `auth_info_baileys/`)
 * This is **not** an official WhatsApp API
 * Temporary .docx files are auto-deleted after sending
 * Bot only responds to direct messages (not groups)
