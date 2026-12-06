@@ -8,7 +8,8 @@ services:
       - .env
     restart: unless-stopped
     volumes:
-      - ./auth_info_baileys:/usr/src/app/auth_info_baileys
+      - ./auth:/usr/src/app/auth
+    shm_size: "256mb"
     tty: true
     networks:
       - church-network

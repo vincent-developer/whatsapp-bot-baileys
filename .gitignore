@@ -74,4 +74,6 @@ web_modules/
 .vscode/
 
 # Baileys auth info
+auth/
 auth_info_baileys/
+temp/
