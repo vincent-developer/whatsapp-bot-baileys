@@ -9,6 +9,7 @@ A WhatsApp bot that provides REST API for sending messages and an interactive ch
 ## 🚀 Features
 
 * **QR-based WhatsApp authentication**
+* **Mini QR dashboard** at `/dashboard` (status + refresh/re-pair)
 * **Persistent session** using Baileys SQLite auth (`./auth`)
 * **Auto-reconnect** via Baileys 7.x connection lifecycle (except logged-out cases)
 * **REST API** for sending WhatsApp text messages
@@ -103,7 +104,13 @@ node server.js
 docker-compose up -d
 ```
 
-When the server starts, a **QR code** will appear in the terminal/logs.
+When the server starts, a **QR code** will appear in the terminal/logs, and also on the mini dashboard:
+
+```
+http://localhost:3000/dashboard
+```
+
+(Use your LAN or Tailscale host instead of `localhost` when accessing remotely on the private network.)
 
 **Scan via:**
 
@@ -114,6 +121,8 @@ If successful:
 ```
 ✅ WhatsApp connected
 ```
+
+If the session is logged out later, open `/dashboard` and click **Refresh QR** (wipes `auth/` and starts a new pairing session).
 
 ---
 
@@ -305,6 +314,14 @@ auth/auth.db
 After upgrading from Baileys 6.x, wipe any old `auth_info_baileys/` folder and re-scan QR (fresh pair).
 
 ### Reset Session (If Fully Logged Out)
+
+Preferred: open the dashboard and click **Refresh QR**:
+
+```
+http://localhost:3000/dashboard
+```
+
+Manual fallback:
 
 **Docker:**
 ```bash
